@@ -1,0 +1,53 @@
+{% macro logo(login=False) -%}
+<a class="wordmark" href="{{url_for('dashboard.home')}}"><img src="{{url_for('static',filename=(website.login_logo_path if login else '') or website.logo_path or 'img/mark.svg')}}" alt=""><span>{{website.website_name}}</span></a>
+{%- endmacro %}
+{% macro alerts() %}{% for category,msg in get_flashed_messages(with_categories=true) %}
+<div class="alert alert-{{category}} alert-dismissible" role="alert">{{msg}}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button></div>
+{% endfor %}{% endmacro %}
+{% macro pages(p) %}
+{% if p.pages > 1 %}<nav class="paginator" aria-label="Pages"><small>{{p.first}}–{{p.last}} of {{p.total}}</small>
+{% for n in p.iter_pages(left_edge=1,right_edge=1,left_current=1,right_current=1) %}
+{% if n %}<a href="{{page_link(n)}}" class="btn btn-sm {{'btn-primary' if p.page==n else 'btn-outline-secondary'}}">{{n}}</a>{% else %}…{% endif %}
+{% endfor %}</nav>{% endif %}
+{% endmacro %}
+{% macro periods() %}
+<div class="segments" aria-label="Date range">
+{% for d in (7,30,90) %}<a href="?days={{d}}" class="{{'on' if flow.days==d}}" aria-label="Last {{d}} days">{{d}}D</a>{% endfor %}
+</div>
+{% endmacro %}
+{% macro chart(admin=False) %}
+<section class="card panel">
+<div class="split"><div><h2>{{'Platform activity' if admin else 'Cash flow'}}</h2><small>{{flow.start.strftime('%d %b %Y')}} – {{flow.today.strftime('%d %b %Y')}}</small></div>
+{% if flow.count %}<button class="iconbtn" type="button" id="chartStyle" aria-label="Switch chart type" title="Switch chart type"><i class="bi bi-bar-chart"></i></button>{% endif %}</div>
+{% if flow.count %}
+<div class="chart-key"><span>Money in</span><span>Money out</span></div>
+<div class="plot"><canvas id="flow" role="img" aria-label="Daily credit and debit for the last {{flow.days}} days"></canvas></div>
+<script type="application/json" id="flowData">{{flow.chart|tojson}}</script>
+{% else %}
+<div class="empty plot"><i class="bi bi-graph-up"></i><b>No payments in these {{flow.days}} days</b><small>{{'Activity will appear as users record payments.' if admin else 'Record a payment or select another date range.'}}</small>
+{% if not admin %}<a href="{{url_for('transactions.new_entry')}}">Add a payment <i class="bi bi-arrow-right"></i></a>{% endif %}</div>
+{% endif %}
+</section>
+{% endmacro %}
+{% macro metric(icon,label,value,caption,tone='',link='') %}
+<a class="card metric {{tone}}" {% if link %}href="{{link}}"{% endif %}>
+<div><i class="bi bi-{{icon}} tile"></i>{{label}}</div><strong>{{value}}</strong><small>{{caption}}</small>
+</a>
+{% endmacro %}
+{% macro recent(rows,full=False) %}
+<div class="table-responsive"><table class="table table-hover ledger {{"complete" if full}} mb-0">
+<thead><tr><th>Payment</th><th>Date</th>{% if full %}<th>Bank</th><th>UTR / Cheque</th>{% endif %}<th>Mode</th><th class="text-end">Amount</th>{% if full %}<th class="text-end">Balance</th><th>Actions</th>{% endif %}</tr></thead>
+<tbody>{% for t in rows %}<tr>
+<td><a class="person" href="{{url_for('transactions.view',txn_id=t.id)}}"><i class="tile bi {{'bi-arrow-down-left green' if t.credit_amount else 'bi-arrow-up-right rose'}}"></i><span><b>{{t.customer_name or t.description or t.transaction_reference or t.payment_mode+' payment'}}</b><small>{{t.transaction_id}}</small></span></a></td>
+<td>{{(t.transaction_date|display_date(settings)) if full else t.transaction_date.strftime('%d %b %Y')}}</td>{% if full %}<td>{{t.bank.bank_name if t.bank else '—'}}</td><td>{{t.cheque_number or t.utr_number or '—'}}</td>{% endif %}
+<td><span class="badge badge-mode badge-{{t.payment_mode|lower}}">{{t.payment_mode}}</span></td>
+<td class="text-end fw-bold {{'amount-credit' if t.credit_amount else 'amount-debit'}}">{{'+' if t.credit_amount else '−'}}{{(t.credit_amount or t.debit_amount)|money}}</td>
+{% if full %}<td class="text-end">{{t.running_balance|money}}</td><td><div class="d-flex gap-1">
+<a class="iconbtn" href="{{url_for('transactions.view',txn_id=t.id)}}" aria-label="Open" title="Open"><i class="bi bi-eye"></i></a>
+<a class="iconbtn" href="{{url_for('transactions.edit',txn_id=t.id)}}" aria-label="Edit" title="Edit"><i class="bi bi-pencil"></i></a>
+<a class="iconbtn" href="{{url_for('enterprise.receipt',id=t.id)}}" aria-label="Receipt PDF" title="Receipt PDF"><i class="bi bi-file-earmark-arrow-down"></i></a>
+<form method="post" action="{{url_for('transactions.delete',txn_id=t.id)}}" onsubmit="return confirm('Delete this entry and recalculate balances?')">
+<input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="iconbtn text-danger" aria-label="Delete" title="Delete"><i class="bi bi-trash3"></i></button></form>
+</div></td>{% endif %}
+</tr>{% else %}<tr><td colspan="{{8 if full else 4}}"><div class="empty"><i class="bi bi-receipt"></i><b>{{'No matching payments' if request.args and full else 'Your ledger is ready'}}</b><a href="{{url_for('transactions.history') if request.args and full else url_for('transactions.new_entry')}}">{{'Clear filters' if request.args and full else 'Record your first payment'}} →</a></div></td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Monthly Report{% endblock %}
+{% block page_title %}Monthly Reports{% endblock %}
+
+{% block content %}
+<div class="filter-bar mb-3">
+    <form method="GET" class="row g-2 align-items-end">
+        <div class="col-auto">
+            <label class="form-label">Year</label>
+            <select name="year" class="form-select form-select-sm">
+                {% for y in range(2020, 2031) %}
+                <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Month</label>
+            <select name="month" class="form-select form-select-sm">
+                {% for m in range(1, 13) %}
+                <option value="{{ m }}" {% if m == month %}selected{% endif %}>
+                    {{ ['January','February','March','April','May','June','July','August','September','October','November','December'][m-1] }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> View</button>
+        </div>
+<div class="col-auto ms-auto actions">
+ {% for kind in ['pdf','excel','csv'] %}<a class="btn btn-outline-secondary btn-sm" href="{{url_for('reports.export',format=kind,date_from=start,date_to=end)}}">{{kind|upper}}</a>{% endfor %}</div>
+</form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Period</div>
+            <div class="stat-value" style="font-size:1.1rem;">{{ start.strftime('%b %Y') }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Total Credit</div>
+            <div class="stat-value text-success">{{ (stats.total_credit)|money }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Total Debit</div>
+            <div class="stat-value text-danger">{{ (stats.total_debit)|money }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Net / Txns</div>
+            <div class="stat-value">{{ (stats.net)|money }} <small class="text-muted fs-6">/ {{ stats.txn_count }}</small></div>
+        </div>
+    </div>
+</div>
+
+{% if daily_data %}
+<div class="card mb-4">
+    <div class="card-header">Daily Breakdown</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead>
+                    <tr><th>Date</th><th>Credit</th><th>Debit</th><th>Net</th><th>Txns</th></tr>
+                </thead>
+                <tbody>
+                    {% for d in daily_data %}
+                    <tr>
+                        <td>{{ d[0].strftime('%d-%m-%Y') }}</td>
+                        <td class="amount-credit">{{ (d[1])|money }}</td>
+                        <td class="amount-debit">{{ (d[2])|money }}</td>
+                        <td>{{ (d[1] - d[2])|money }}</td>
+                        <td>{{ d[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <span>All Transactions — {{ start.strftime('%B %Y') }}</span>
+        <div>
+            <a href="{{ url_for('reports.export', format='pdf', date_from=start.isoformat(), date_to=end.isoformat()) }}" class="btn btn-sm btn-outline-danger">PDF</a>
+            <a href="{{ url_for('reports.export', format='excel', date_from=start.isoformat(), date_to=end.isoformat()) }}" class="btn btn-sm btn-outline-success">Excel</a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if transactions %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Txn ID</th><th>Date</th><th>Mode</th><th>Bank</th><th>Credit</th><th>Debit</th><th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr>
+                        <td>{{ t.transaction_id }}</td>
+                        <td>{{ t.transaction_date|display_date(settings) }}</td>
+                        <td><span class="badge badge-mode badge-{{ t.payment_mode|lower }}">{{ t.payment_mode }}</span></td>
+                        <td>{{ t.bank.bank_name if t.bank else '-' }}</td>
+                        <td class="amount-credit">{% if t.credit_amount %}{{ (t.credit_amount)|money }}{% else %}-{% endif %}</td>
+                        <td class="amount-debit">{% if t.debit_amount %}{{ (t.debit_amount)|money }}{% else %}-{% endif %}</td>
+                        <td class="text-truncate" style="max-width:150px;">{{ t.description or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="bi bi-calendar-x"></i><p>No transactions in this month.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

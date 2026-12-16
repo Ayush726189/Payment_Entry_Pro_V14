@@ -1,0 +1,82 @@
+{% import 'components/ui.html' as ui with context %}
+{% set ep=request.endpoint or '' %}
+{% set public=ep in ('auth.login','auth.register','admin.login','dashboard.home') %}
+{% set admin=ep.startswith('admin.') or (ep=='dashboard.notifications' and current_user.is_authenticated and current_user.is_admin()) %}
+{% set section={'auth.login':'login','admin.login':'login','auth.register':'register','dashboard.index':'dashboard','transactions.new_entry':'payment','transactions.history':'history','dashboard.home':'homepage'}.get(ep,'global') %}
+{% set links=[
+('Platform', [('admin.index','grid','Overview'),('admin.users','people','Users'),('admin.transactions','arrow-left-right','All payments'),('admin.notifications','megaphone','Announcements')]),
+('Appearance',[('admin.customization','palette','Brand & access'),('admin.videos','camera-video','Video library'),('admin.video_upload','cloud-upload','Upload video'),('admin.playlists','collection-play','Playlists'),('admin.particles','stars','Particles'),('admin.animations','magic','Animations')]),
+('System',[('admin.logs','clock-history','Activity log'),('admin.backup','database-check','Backups'),('dashboard.index','arrow-left-square','My workspace')])
+] if admin else [
+('Workspace',[('dashboard.index','grid','Overview'),('transactions.new_entry','plus-square','New payment'),('transactions.history','arrow-left-right','Transactions'),('banks.index','bank','Bank accounts'),('banks.cash_management','wallet2','Cash book'),('customers.index','people','Customers')]),
+('Business',[('finance_tools.index','calendar2-check','Finance tools'),('enterprise.index','receipt','Invoices & receipts'),('v9.index','file-earmark-spreadsheet','GST worksheets'),('v10.index','journal-text','Journal'),('v8.index','boxes','Registers')]),
+('Reports',[('ultimate.index','pie-chart','Payment review'),('reports.bank_wise','bar-chart','Bank reports'),('reports.daily','calendar-day','Daily report'),('reports.monthly','calendar3','Monthly report')]),
+('Preferences',[('settings.index','gear','Settings')]+([('admin.index','shield-lock','Admin console')] if current_user.is_authenticated and current_user.is_admin() else [])) ] %}
+<!doctype html>
+<html lang="en" data-bs-theme="{{'dark' if settings and settings.theme=='dark' and not public else 'light'}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="csrf-token" content="{{csrf_token()}}">
+<title>{% block title %}Overview{% endblock %} · {{website.website_name}}</title>
+<link rel="icon" href="{{url_for('static',filename=website.favicon_path or 'img/mark.svg')}}">
+<link rel="preload" as="font" crossorigin href="{{url_for('static',filename='vendor/fonts/dmsans.woff2')}}">
+{% for path in ['vendor/bootstrap.min.css','vendor/bootstrap-icons.min.css','css/studio.css'] %}<link rel="stylesheet" href="{{url_for('static',filename=path)}}">{% endfor %}
+<style>
+:root{--brand:{{website.accent_color}};--second:{{website.secondary_color}};--primary:{{website.primary_color}};--backdrop:{{website.background_color}};--font:"{{website.font_family}}","DM Sans",sans-serif;--speed:{{anim_cfg.animation_speed or 1}}}
+{% if not anim_cfg.all_animations %}*{animation:none!important;transition:none!important}{% endif %}
+{% for key,sel in [('button_animations','.btn'),('card_animations','.card'),('background_animations','.balloon'),('sidebar_animations','.rail'),('login_animations','.authform'),('page_transitions','.work'),('loading_animations','.pending')] %}{% if not anim_cfg[key] %}{{sel}}{animation:none!important;transition:none!important}{% endif %}{% endfor %}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body class="{{'public' if public else 'workspace'}} {{'operator' if admin and not public}} {{'landing' if ep=='dashboard.home'}}" data-section="{{section}}" data-motion="{{'yes' if anim_cfg.all_animations and anim_cfg.dashboard_animations else 'no'}}">
+<div id="video-bg-container" hidden><video playsinline id="bg-video"></video><div id="video-overlay"></div></div>
+{% if particle_cfg.enabled and anim_cfg.all_animations and anim_cfg.background_animations %}<canvas id="particle-canvas" aria-hidden="true"></canvas>{% endif %}
+{% if public %}
+{% block auth_content %}{% endblock %}
+{% else %}
+<a class="visually-hidden-focusable" href="#work">Skip navigation</a>
+<aside class="rail" id="rail">
+<div class="brandline">{{ui.logo()}}<button class="iconbtn mobile" data-nav aria-label="Close menu"><i class="bi bi-x-lg"></i></button></div>
+<div class="identity"><i class="bi bi-{{'shield-lock' if admin else 'building'}}"></i><span>{{'Admin console' if admin else settings.company_name}}</span></div>
+<nav>{% for heading,items in links %}<h6>{{heading}}</h6>
+{% for route,icon,name in items %}
+{% set active=ep==route or (route=='customers.index' and ep.startswith('customers.')) or (route=='admin.users' and ep=='admin.user_detail') or (route=='banks.index' and ep.startswith('banks.') and ep!='banks.cash_management') or (route=='transactions.history' and ep in ['transactions.edit','transactions.view']) %}
+<a href="{{url_for(route)}}" class="navitem {{'selected' if active}}" {% if active %}aria-current="page"{% endif %}><i class="bi bi-{{icon}}"></i>{{name}}</a>
+{% endfor %}{% endfor %}</nav>
+<div class="rail-end"><span class="avatar">{{(current_user.full_name or current_user.username)[:1]|upper}}</span><div><b>{{current_user.full_name or current_user.username}}</b><small>{{current_user.role|capitalize}}</small></div>
+<a class="iconbtn ms-auto" href="{{url_for('admin.logout' if admin else 'auth.logout')}}" aria-label="Sign out" title="Sign out"><i class="bi bi-box-arrow-right"></i></a></div>
+</aside>
+<button id="curtain" aria-label="Close navigation" data-nav></button>
+<div class="stage">
+<header class="toolbar">
+<button type="button" class="iconbtn" data-nav aria-label="Toggle navigation"><i class="bi bi-layout-sidebar-inset"></i></button>
+<div class="crumb">{{'Admin' if admin else 'Workspace'}} <i class="bi bi-chevron-right"></i> <b>{% block page_title %}Overview{% endblock %}</b></div>
+<div class="tools">
+<button class="finder" id="findButton" aria-label="Search"><i class="bi bi-search"></i><span>Search</span><kbd>Ctrl K</kbd></button>
+<button class="iconbtn" id="theme" aria-label="Switch theme" title="Switch theme"><i class="bi bi-moon"></i></button>
+<a class="iconbtn" href="{{url_for('dashboard.notifications')}}" aria-label="Inbox, {{unread_notifications}} unread"><i class="bi bi-bell"></i>{% if unread_notifications %}<em></em>{% endif %}</a>
+<div class="dropdown">
+<button class="avatar" data-bs-toggle="dropdown" aria-label="Account menu">{{(current_user.full_name or current_user.username)[:1]|upper}}</button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li class="dropdown-header">{{current_user.username}}</li>
+<li><a class="dropdown-item" href="{{url_for('settings.index')}}">My settings</a></li>
+<li><a class="dropdown-item" href="{{url_for('auth.change_password')}}">Change password</a></li>
+{% if current_user.is_admin() %}<li><a class="dropdown-item" href="{{url_for('dashboard.index' if admin else 'admin.index')}}">{{'My workspace' if admin else 'Admin console'}}</a></li>{% endif %}
+<li><a class="dropdown-item text-danger" href="{{url_for('admin.logout' if admin else 'auth.logout')}}">Sign out</a></li></ul></div>
+</div></header>
+<main class="work" id="work">{{ui.alerts()}}
+{% if ep not in ('admin.index','dashboard.index','transactions.history','transactions.new_entry','transactions.edit') %}<h1 class="page-heading">{{self.page_title()}}</h1>{% endif %}
+{% block content %}{% endblock %}
+{% if pagination is defined and ep.startswith('admin.') %}{{ui.pages(pagination)}}{% endif %}
+</main></div>
+<nav class="dock">
+{% for route,icon,name in ([('admin.index','grid','Home'),('admin.users','people','Users'),('admin.transactions','receipt','Payments'),('admin.logs','clock-history','Activity')] if admin else [('dashboard.index','grid','Home'),('transactions.history','arrow-left-right','History'),('transactions.new_entry','plus-circle-fill','Entry'),('banks.index','bank','Banks')]) %}
+<a href="{{url_for(route)}}" class="{{'current' if route==ep}}"><i class="bi bi-{{icon}}"></i>{{name}}</a>{% endfor %}
+<button data-nav><i class="bi bi-list"></i>Menu</button></nav>
+<dialog id="searchDialog"><div class="split"><i class="bi bi-search"></i><input id="findInput" placeholder="{{'Find users or pages' if admin else 'Find payments, customers, banks or pages'}}" aria-label="Search" autofocus autocomplete="off"><button class="iconbtn" data-close aria-label="Close"><i class="bi bi-x-lg"></i></button></div><div id="matches"></div></dialog>
+{% endif %}
+<script src="{{url_for('static',filename='vendor/bootstrap.bundle.min.js')}}"></script>
+{% if ep in ['admin.index','dashboard.index','dashboard.home','reports.monthly'] %}<script src="{{url_for('static',filename='vendor/chart.umd.min.js')}}"></script>{% endif %}
+<script src="{{url_for('static',filename='js/studio.js')}}"></script>
+{% block extra_js %}{% endblock %}
+</body></html>

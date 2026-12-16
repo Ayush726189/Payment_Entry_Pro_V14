@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Bank{% else %}Add Bank Account{% endif %}{% endblock %}
+{% block page_title %}{% if mode == 'edit' %}Edit Bank Account{% else %}Add New Bank Account{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bank me-2"></i>
+                {% if mode == 'edit' %}Edit Bank Account{% else %}Add New Bank Account{% endif %}
+            </div>
+            <div class="card-body">
+                <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Bank Name <span class="text-danger">*</span></label>
+                            <input type="text" list="bank-names" name="bank_name" class="form-control" required
+                                   value="{{ form_data.get('bank_name', '') }}" placeholder="Choose or type a bank name">
+<datalist id="bank-names"><option value="Union Bank of India"><option value="HDFC Bank Ltd"><option value="Bank of Baroda"><option value="India Post Payments Bank (IPPB)"></datalist>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Account Holder Name <span class="text-danger">*</span></label>
+                            <input type="text" name="account_holder" class="form-control" required
+                                   value="{{ form_data.get('account_holder', '') }}" placeholder="Account holder name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Account Number <span class="text-danger">*</span></label>
+                            <input type="text" name="account_number" class="form-control" required
+                                   value="{{ form_data.get('account_number', '') }}" placeholder="Full account number"
+                                   {% if mode == 'edit' %}{% endif %}>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">IFSC Code</label>
+                            <input type="text" name="ifsc_code" class="form-control"
+                                   value="{{ form_data.get('ifsc_code', '') }}" placeholder="e.g. HDFC0001234">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Branch Name</label>
+                            <input type="text" name="branch_name" class="form-control"
+                                   value="{{ form_data.get('branch_name', '') }}" placeholder="Branch name">
+                        </div>
+                        {% if mode == 'add' %}
+                        <div class="col-md-6">
+                            <label class="form-label">Opening Balance</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" name="opening_balance" class="form-control" step="0.01" min="0"
+                                       value="{{ form_data.get('opening_balance', '0') }}" placeholder="0.00">
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="col-md-6">
+                            <label class="form-label">Opening Balance</label>
+                            <div class="form-control-plaintext fw-semibold">₹{{ "{:,.2f}".format(form_data.get('opening_balance', 0)) }}</div>
+                            <small class="text-muted">Opening balance cannot be changed after creation</small>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-4">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
+                                       {% if form_data.get('is_active') %}checked{% endif %}>
+                                <label class="form-check-label" for="is_active">Active Account</label>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            {% if mode == 'edit' %}Update Bank{% else %}Add Bank Account{% endif %}
+                        </button>
+                        <a href="{{ url_for('banks.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

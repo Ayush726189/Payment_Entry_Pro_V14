@@ -1,0 +1,49 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Video Library{% endblock %}
+{% block page_title %}Video Library{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+<form method="GET" class="d-flex gap-2">
+<input type="text" name="search" class="form-control form-control-sm" placeholder="Search..." value="{{ search }}" style="width:180px">
+<select name="section" class="form-select form-select-sm" style="width:140px">
+<option value="">All Sections</option>
+{% for s in ['homepage','login','register','dashboard','payment','history','global'] %}
+<option value="{{ s }}" {% if section==s %}selected{% endif %}>{{ s|capitalize }}</option>
+{% endfor %}
+</select>
+<select name="status" class="form-select form-select-sm" style="width:120px">
+<option value="">All Status</option>
+<option value="published" {% if status=='published' %}selected{% endif %}>Published</option>
+<option value="draft" {% if status=='draft' %}selected{% endif %}>Draft</option>
+</select>
+<button class="btn btn-sm btn-primary">Filter</button>
+</form>
+<a href="{{ url_for('admin.video_upload') }}" class="btn btn-primary btn-sm"><i class="bi bi-cloud-upload"></i> Upload Video</a>
+</div>
+<div class="row g-3">
+{% for v in videos %}
+<div class="col-md-6 col-lg-4">
+<div class="admin-card h-100">
+<div class="mb-2" style="aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;position:relative">
+<video src="{{ url_for('static', filename='uploads/videos/' + v.filename) }}" style="width:100%;height:100%;object-fit:cover" muted></video>
+{% if v.is_published %}<span class="badge bg-success" style="position:absolute;top:8px;right:8px">Published</span>
+{% else %}<span class="badge bg-secondary" style="position:absolute;top:8px;right:8px">Draft</span>{% endif %}
+</div>
+<h6 class="mb-1">{{ v.title }}</h6>
+<small class="text-muted">{{ v.section }} · {{ "%.1f"|format(v.file_size/1024/1024) }} MB · {% if v.loop_enabled %}Loop{% else %}No Loop{% endif %}</small>
+<div class="mt-2 d-flex gap-1">
+<a href="{{ url_for('admin.video_edit', video_id=v.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+<form method="POST" action="{{ url_for('admin.video_toggle_publish', video_id=v.id) }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn btn-sm btn-outline-{{ 'warning' if v.is_published else 'success' }}">{{ 'Unpublish' if v.is_published else 'Publish' }}</button>
+</form>
+<form method="POST" action="{{ url_for('admin.video_delete', video_id=v.id) }}" class="d-inline" onsubmit="return confirm('Delete this video?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn btn-sm btn-outline-danger">Delete</button>
+</form>
+</div>
+</div>
+</div>
+{% else %}
+<div class="col-12"><div class="admin-card text-center text-muted py-5">No videos yet. <a href="{{ url_for('admin.video_upload') }}">Upload one</a></div></div>
+{% endfor %}
+</div>
+{% endblock %}

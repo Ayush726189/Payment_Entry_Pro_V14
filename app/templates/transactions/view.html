@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Transaction {{ txn.transaction_id }}{% endblock %}
+{% block page_title %}Transaction Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="bi bi-receipt me-2"></i>{{ txn.transaction_id }}</span>
+                <div>
+                    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('enterprise.receipt',id=txn.id) }}">Receipt PDF</a>
+<a href="{{ url_for('transactions.edit', txn_id=txn.id) }}" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+                    <a href="{{ url_for('transactions.history') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="text-muted small">Transaction ID</label>
+                        <div class="fw-semibold">{{ txn.transaction_id }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Date</label>
+                        <div class="fw-semibold">{{ txn.transaction_date|display_date(settings) }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Payment Mode</label>
+                        <div><span class="badge badge-mode badge-{{ txn.payment_mode|lower }}">{{ txn.payment_mode }}</span></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Bank Account</label>
+                        <div class="fw-semibold">{{ txn.bank.bank_name if txn.bank else '-' }} ({{ txn.bank.masked_account_number() if txn.bank else '' }})</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">UTR Number</label>
+                        <div>{{ txn.utr_number or '-' }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Cheque Number</label>
+                        <div>{{ txn.cheque_number or '-' }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Credit Amount</label>
+                        <div class="fs-5 fw-bold text-success">{% if txn.credit_amount %}{{ (txn.credit_amount)|money }}{% else %}-{% endif %}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Debit Amount</label>
+                        <div class="fs-5 fw-bold text-danger">{% if txn.debit_amount %}{{ (txn.debit_amount)|money }}{% else %}-{% endif %}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Running Balance</label>
+                        <div class="fw-bold">{{ (txn.running_balance or 0)|money }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Customer Name</label>
+                        <div>{{ txn.customer_name or '-' }}</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Description</label>
+                        <div>{{ txn.description or '-' }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Notes</label><div>{{txn.notes or '—'}}</div>
+</div><div class="col-md-6"><label class="text-muted small">Reference</label>
+                        <div>{{ txn.transaction_reference or '-' }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Created</label>
+                        <div>{{ txn.created_at.strftime('%d-%m-%Y %H:%M') if txn.created_at else '-' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

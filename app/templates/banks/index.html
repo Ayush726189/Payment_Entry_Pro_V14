@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Bank Accounts{% endblock %}
+{% block page_title %}Bank Accounts{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="text-muted mb-0">Manage your bank accounts and balances</p>
+    <a href="{{ url_for('banks.add') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Add New Bank Account
+    </a>
+</div>
+
+<div class="row g-3">
+    {% for bank in banks %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h5 class="mb-0 fw-semibold">
+                            {% if bank.is_cash %}<i class="bi bi-cash-stack text-success me-1"></i>{% else %}<i class="bi bi-bank text-primary me-1"></i>{% endif %}
+                            {{ bank.bank_name }}
+                        </h5>
+                        <small class="text-muted">{{ bank.account_holder }}</small>
+                    </div>
+                    {% if not bank.is_active %}
+                    <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-2">
+                    <small class="text-muted">Account</small>
+                    <div class="fw-medium">{{ bank.masked_account_number() }}</div>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <small class="text-muted">Opening</small>
+                        <div>{{ (bank.opening_balance or 0)|money }}</div>
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted">Current Balance</small>
+                        <div class="fs-5 fw-bold {% if bank.current_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            {{ (bank.current_balance or 0)|money }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ bank.txn_count }} transactions</small>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{{ url_for('banks.view', bank_id=bank.id) }}" class="btn btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                        {% if not bank.is_cash %}
+                        <a href="{{ url_for('banks.edit', bank_id=bank.id) }}" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ url_for('banks.delete', bank_id=bank.id) }}" class="d-inline" onsubmit="return confirm('Delete this bank account? Only possible if no transactions exist.');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="empty-state">
+            <i class="bi bi-bank"></i>
+            <p>No bank accounts yet.</p>
+            <a href="{{ url_for('banks.add') }}" class="btn btn-primary">Add First Bank Account</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

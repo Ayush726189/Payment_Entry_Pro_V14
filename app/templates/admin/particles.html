@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Particle Settings{% endblock %}
+{% block page_title %}Particle Background Settings{% endblock %}
+{% block content %}
+<form method="POST" class="row g-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="col-lg-8">
+    <div class="card glass-card"><div class="card-header">Particle Configuration</div><div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="enabled" id="enabled" {% if ps.enabled %}checked{% endif %}><label class="form-check-label" for="enabled">Enable Particles</label></div></div>
+            <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="falling_enabled" {% if ps.falling_enabled %}checked{% endif %}><label class="form-check-label">Falling Particles</label></div></div>
+            <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="connecting_lines" {% if ps.connecting_lines %}checked{% endif %}><label class="form-check-label">Connecting Lines</label></div></div>
+            <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="mouse_interaction" {% if ps.mouse_interaction %}checked{% endif %}><label class="form-check-label">Mouse Interaction</label></div></div>
+            <div class="col-md-4"><label class="form-label">Direction</label><select name="direction" class="form-select"><option value="down" {% if ps.direction=='down' %}selected{% endif %}>Down</option><option value="up" {% if ps.direction=='up' %}selected{% endif %}>Up</option><option value="random" {% if ps.direction=='random' %}selected{% endif %}>Random</option></select></div>
+            <div class="col-md-4"><label class="form-label">Density (count)</label><input type="number" name="density" class="form-control" value="{{ ps.density }}" min="10" max="200"></div>
+            <div class="col-md-4"><label class="form-label">Speed</label><input type="number" name="speed" class="form-control" value="{{ ps.speed }}" min="0.1" max="5" step="0.1"></div>
+            <div class="col-md-4"><label class="form-label">Opacity</label><input type="number" name="opacity" class="form-control" value="{{ ps.opacity }}" min="0.1" max="1" step="0.05"></div>
+            <div class="col-md-4"><label class="form-label">Size Min</label><input type="number" name="size_min" class="form-control" value="{{ ps.size_min }}" min="0.5" max="5" step="0.1"></div>
+            <div class="col-md-4"><label class="form-label">Size Max</label><input type="number" name="size_max" class="form-control" value="{{ ps.size_max }}" min="1" max="10" step="0.1"></div>
+            <div class="col-md-4"><label class="form-label">Particle Color 1</label><input type="color" name="particle_color" class="form-control form-control-color w-100" value="{{ ps.particle_color }}"></div>
+            <div class="col-md-4"><label class="form-label">Particle Color 2</label><input type="color" name="particle_color2" class="form-control form-control-color w-100" value="{{ ps.particle_color2 }}"></div>
+            <div class="col-md-4"><label class="form-label">Line Color</label><input type="color" name="line_color" class="form-control form-control-color w-100" value="{{ ps.line_color }}"></div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-check-lg"></i> Save Particle Settings</button>
+    </div></div>
+</div>
+<div class="col-lg-4"><div class="card glass-card"><div class="card-body"><p class="text-muted small">Changes apply instantly across the entire website after save. Particles render on all pages when enabled.</p></div></div></div>
+</form>
+{% endblock %}

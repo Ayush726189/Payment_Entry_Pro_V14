@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-intro split">
+<div><h1>Overview</h1><p>{{flow.today.strftime('%A, %d %B %Y')}} · {{settings.company_name}}</p></div>
+<div class="actions">{{ui.periods()}}<a class="btn btn-primary" href="{{url_for('transactions.new_entry')}}"><i class="bi bi-plus-lg"></i> New payment</a></div>
+</div>
+<div class="metrics">
+{{ui.metric('wallet2','Total balance',balance|money, banks|length ~ ' active account' ~ ('s' if banks|length !=1 else ''),'mountain',url_for('banks.index'))}}
+{{ui.metric('arrow-down-left','Money in',flow.incoming|money,'Last ' ~ flow.days ~ ' days','green',url_for('transactions.history',type='credit',date_from=flow.start,date_to=flow.today))}}
+{{ui.metric('arrow-up-right','Money out',flow.outgoing|money,'Last ' ~ flow.days ~ ' days','rose',url_for('transactions.history',type='debit',date_from=flow.start,date_to=flow.today))}}
+{{ui.metric('arrow-left-right','Net flow',(flow.incoming-flow.outgoing)|money,flow.count ~ ' payments · ' ~ flow.days ~ ' days','',url_for('transactions.history',date_from=flow.start,date_to=flow.today))}}
+</div>
+<div class="layout">
+{{ui.chart()}}
+<section class="card panel"><div class="split"><h2>Accounts</h2><a class="iconbtn" href="{{url_for('banks.add')}}" title="Add bank" aria-label="Add bank"><i class="bi bi-plus-lg"></i></a></div>
+<div class="scroll-list">{% for bank in banks %}<a class="line split" href="{{url_for('banks.view',bank_id=bank.id)}}"><span class="person"><i class="tile bi bi-{{'cash-stack green' if bank.is_cash else 'bank'}}"></i><span><b>{{bank.bank_name}}</b><small>{{'In hand' if bank.is_cash else bank.masked_account_number()}}</small></span></span><b>{{bank.current_balance|money}}</b></a>{% endfor %}</div>
+{% if banks|length==1 %}<a class="add-account" href="{{url_for('banks.add')}}"><i class="bi bi-plus-circle"></i> Add a bank account</a>{% endif %}
+<a class="text-link mt-auto" href="{{url_for('banks.index')}}">Manage accounts <i class="bi bi-arrow-right"></i></a></section>
+<section class="card"><div class="card-header"><h2>Recent payments</h2><a class="text-link" href="{{url_for('transactions.history')}}">View all <i class="bi bi-arrow-right"></i></a></div>
+{{ui.recent(recent)}}</section>
+<section class="card panel"><div class="split"><h2>Reminders</h2><a class="iconbtn" href="{{url_for('finance_tools.index')}}" title="Manage reminders" aria-label="Manage reminders"><i class="bi bi-calendar2-plus"></i></a></div>
+{% for r in reminders %}<a class="line split" href="{{url_for('finance_tools.index')}}"><span>{{r.title}}</span><small class="{{'text-danger' if r.due<flow.today}}">{{r.due.strftime('%d %b %Y')}}</small></a>
+{% else %}<div class="empty"><i class="bi bi-calendar-check"></i><b>No pending reminders</b><a href="{{url_for('finance_tools.index')}}">Set a due date →</a></div>{% endfor %}
+</section></div>
+{% endblock %}

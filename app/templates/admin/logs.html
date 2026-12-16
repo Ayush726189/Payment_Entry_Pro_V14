@@ -1,0 +1,23 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Activity Logs{% endblock %}
+{% block page_title %}Activity Logs{% endblock %}
+{% block content %}
+<form class="filter-bar actions">
+<input class="form-control flex-grow-1" style="width:min(270px,100%)" name="search" aria-label="Filter activity" placeholder="Search by user, action or detail" value="{{request.args.get('search','')}}">
+<button class="btn btn-primary">Search</button><a href="{{url_for('admin.logs')}}" class="btn btn-outline-secondary">Clear</a>
+</form>
+<div class="card glass-card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+<thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead>
+<tbody>
+{% for l in logs %}
+<tr>
+<td>{{ l.created_at.strftime('%d-%m-%Y %H:%M') if l.created_at else '-' }}</td>
+<td>{{ l.user.username if l.user else '-' }}</td>
+<td><span class="badge bg-secondary">{{ l.action }}</span></td>
+<td>{{ l.entity_type or '-' }}</td>
+<td class="small">{{ l.details or '-' }}</td>
+<td class="small">{{ l.ip_address or '-' }}</td>
+</tr>
+{% else %}<tr><td colspan="6" class="text-center text-muted">No logs</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

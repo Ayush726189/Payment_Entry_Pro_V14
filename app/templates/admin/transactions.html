@@ -1,0 +1,26 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Platform Transactions{% endblock %}
+{% block page_title %}All Platform Transactions{% endblock %}
+{% block content %}
+<form method="GET" class="filter-bar align-items-center row g-2 mb-3">
+<div class="col-md-3"><input type="text" name="search" class="form-control form-control-sm" placeholder="ID, UTR or customer" value="{{ search }}"></div>
+<div class="col-md-3"><select name="user_id" class="form-select form-select-sm"><option value="">All Users</option>{% for u in users %}<option value="{{ u.id }}" {% if user_id==u.id %}selected{% endif %}>{{ u.username }}</option>{% endfor %}</select></div>
+<div class="col-auto"><button class="btn btn-primary btn-sm">Filter</button></div>
+<div class="col-auto ms-auto"><a href="{{url_for('admin.transactions',search=search,user_id=user_id,export='excel')}}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-excel"></i> Export Excel</a></div>
+</form>
+<div class="card glass-card"><div class="table-responsive"><table class="table table-hover mb-0">
+<thead><tr><th>Payment ID</th><th>User</th><th>Date</th><th>Mode</th><th>Customer</th><th>Credit</th><th>Debit</th><th>Remarks</th></tr></thead>
+<tbody>
+{% for t in transactions %}
+<tr>
+<td>{{ t.transaction_id }}</td>
+<td>{{ t.owner.username if t.owner else '-' }}</td>
+<td>{{ t.transaction_date|display_date(settings) }}</td>
+<td>{{ t.payment_mode }}</td>
+<td>{{t.customer_name or "—"}}</td><td class="amount-credit">{% if t.credit_amount %}{{ (t.credit_amount)|money }}{% else %}-{% endif %}</td>
+<td class="amount-debit">{% if t.debit_amount %}{{ (t.debit_amount)|money }}{% else %}-{% endif %}</td>
+<td class="text-truncate" style="max-width:120px">{{ t.description or '-' }}</td>
+</tr>
+{% else %}<tr><td colspan="8" class="text-center text-muted py-4">No transactions</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

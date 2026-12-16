@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ user.username }}{% endblock %}
+{% block page_title %}User: {{ user.username }}{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+<div class="col-md-4"><div class="card glass-card"><div class="card-body">
+<h5>{{ user.full_name or user.username }}</h5>
+<p class="mb-1"><strong>Email:</strong> {{ user.email }}</p>
+<p class="mb-1"><strong>Mobile:</strong> {{ user.mobile or '-' }}</p>
+<p class="mb-1"><strong>Role:</strong> {{ user.role }}</p>
+<p class="mb-1"><strong>Status:</strong> {% if user.is_blocked %}Blocked{% elif user.is_active %}Active{% else %}Inactive{% endif %}</p>
+<p class="mb-0"><strong>Joined:</strong> {{ user.created_at.strftime('%d-%m-%Y %H:%M') if user.created_at else '-' }}</p>
+</div></div></div>
+<div class="col-md-4"><div class="stat-card"><div class="stat-label">Total Credit</div><div class="stat-value text-success">{{ (total_credit)|money }}</div></div></div>
+<div class="col-md-4"><div class="stat-card"><div class="stat-label">Total Debit</div><div class="stat-value text-danger">{{ (total_debit)|money }}</div></div></div>
+</div>
+<div class="actions mb-3">
+<form method="POST" action="{{ url_for('admin.reset_password', user_id=user.id) }}" onsubmit="return confirm('Set this temporary password and require a change at sign-in?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="actions"><input type="password" class="form-control" name="new_password" placeholder="Temporary password" aria-label="Temporary password" minlength="12" required autocomplete="new-password"><button class="btn btn-outline-secondary">Reset password</button></div><small>Use 12 or more characters. A password change is required at next sign-in.</small></form>
+<form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}" onsubmit="return confirm('Archive this user and retain the ledger?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm">Archive user</button></form>
+<a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+<div class="card glass-card"><div class="card-header">Banks ({{ banks|length }})</div><div class="card-body p-0 table-responsive">
+<table class="table table-sm mb-0"><thead><tr><th>Bank</th><th>Balance</th></tr></thead><tbody>
+{% for b in banks %}<tr><td>{{ b.bank_name }}</td><td>{{ (b.current_balance or 0)|money }}</td></tr>{% else %}<tr><td colspan="2" class="text-muted">No banks</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="card mt-3"><div class="card-header">Latest payments<a href="{{url_for('admin.transactions',user_id=user.id)}}" class="text-link">View all →</a></div>
+<div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>ID</th><th>Mode</th><th>Credit</th><th>Debit</th></tr></thead>
+<tbody>{% for t in transactions %}<tr><td>{{t.transaction_date}}</td><td>{{t.transaction_id}}</td><td>{{t.payment_mode}}</td><td class="amount-credit">{{t.credit_amount|money}}</td><td class="amount-debit">{{t.debit_amount|money}}</td></tr>{% else %}<tr><td colspan="5">No payments recorded.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

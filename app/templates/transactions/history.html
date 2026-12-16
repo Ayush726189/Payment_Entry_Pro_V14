@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Transactions{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+{% block content %}
+<div class="page-intro split"><div><h1>Transactions</h1><p>Search your ledger and export matching entries.</p></div>
+<div class="actions">
+<div class="dropdown"><button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-download"></i> Export</button>
+<ul class="dropdown-menu">
+{% for k,label in [('excel','Excel workbook'),('pdf','PDF report'),('csv','CSV file')] %}<li><a class="dropdown-item" href="{{url_for('reports.export',format=k,**filters)}}">{{label}}</a></li>{% endfor %}
+<li><a class="dropdown-item" target="_blank" rel="noopener" href="{{url_for('reports.print_history',**filters)}}">Print / Save as PDF</a></li></ul></div>
+<a class="btn btn-primary" href="{{url_for('transactions.new_entry')}}"><i class="bi bi-plus-lg"></i> New payment</a></div></div>
+<form class="filter-bar" id="ledgerSearch"><div class="row g-3 align-items-end">
+<label class="col-lg-5">Search<input type="search" class="form-control mt-2" name="search" value="{{filters.search}}" placeholder="Name, ID, UTR, notes or reference"></label>
+<div class="col-12 filter-toggle"><button class="btn btn-outline-secondary" type="button" id="expandFilters" aria-expanded="false"><i class="bi bi-sliders"></i> Filters {{'· Active' if filters.bank_id or filters.type or filters.payment_mode or filters.date_from or filters.date_to}}</button></div>
+<label class="col-sm-6 col-lg-4">Account<select class="form-select mt-2" name="bank_id"><option value="">All accounts</option>{% for b in banks %}<option value="{{b.id}}" {{'selected' if filters.bank_id==b.id}}>{{b.bank_name}} {{b.masked_account_number() if not b.is_cash}}</option>{% endfor %}</select></label>
+<label class="col-sm-6 col-lg-3">Payment mode<select class="form-select mt-2" name="payment_mode"><option value="">All modes</option>{% for m in modes %}<option {{'selected' if m==filters.payment_mode}}>{{m}}</option>{% endfor %}</select></label>
+<label class="col-sm-5 col-lg-3">Direction<select class="form-select mt-2" name="type"><option value="">Both</option>{% for m in ['credit','debit'] %}<option value="{{m}}" {{'selected' if filters.type==m}}>{{m|capitalize}}</option>{% endfor %}</select></label>
+{% for k,label in [('date_from','From'),('date_to','To')] %}<label class="col-6 col-sm col-lg-3">{{label}}<input type="date" name="{{k}}" value="{{filters[k]}}" class="form-control mt-2"></label>{% endfor %}
+<div class="col-lg-3 actions search-actions"><button class="btn btn-primary">Apply</button><a class="btn btn-outline-secondary" href="{{url_for('transactions.history')}}">Clear</a></div>
+</div></form>
+<div class="card"><div class="card-header"><h2>{{pagination.total}} entries</h2><div class="actions small"><span class="amount-credit">In {{totals[0]|money}}</span><span class="amount-debit">Out {{totals[1]|money}}</span></div></div>
+{{ui.recent(transactions,True)}}</div>
+{{ui.pages(pagination)}}
+<script>
+const filtersButton=document.getElementById('expandFilters');
+filtersButton.onclick=()=>filtersButton.setAttribute('aria-expanded',String(document.getElementById('ledgerSearch').classList.toggle('expanded')));
+</script>
+{% endblock %}

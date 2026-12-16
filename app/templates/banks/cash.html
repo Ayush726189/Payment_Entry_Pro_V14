@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Cash Management{% endblock %}
+{% block page_title %}Cash Management{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon balance"><i class="bi bi-cash-stack"></i></div>
+            <div class="stat-label">Cash Balance</div>
+            <div class="stat-value {% if bank.current_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                {{ (bank.current_balance or 0)|money }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Total Credit</div>
+            <div class="stat-value text-success">{{ (total_credit)|money }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Total Debit</div>
+            <div class="stat-value text-danger">{{ (total_debit)|money }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Transactions</div>
+            <div class="stat-value">{{ txn_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between mb-3">
+    <p class="text-muted mb-0">All cash transactions are tracked separately</p>
+    <a href="{{ url_for('transactions.new_entry', mode='Cash') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> New Cash Entry
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span><i class="bi bi-list-ul me-2"></i>Cash Transaction History</span>
+    </div>
+    <div class="card-body p-0">
+        {% if transactions.items %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Txn ID</th>
+                        <th>Date</th>
+                        <th>Mode</th>
+                        <th>Credit</th>
+                        <th>Debit</th>
+                        <th>Balance</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions.items %}
+                    <tr>
+                        <td><a href="{{ url_for('transactions.view', txn_id=t.id) }}">{{ t.transaction_id }}</a></td>
+                        <td>{{ t.transaction_date|display_date(settings) }}</td>
+                        <td><span class="badge badge-mode badge-{{ t.payment_mode|lower }}">{{ t.payment_mode }}</span></td>
+                        <td class="amount-credit">{% if t.credit_amount %}{{ (t.credit_amount)|money }}{% else %}-{% endif %}</td>
+                        <td class="amount-debit">{% if t.debit_amount %}{{ (t.debit_amount)|money }}{% else %}-{% endif %}</td>
+                        <td class="fw-medium">{{ (t.running_balance or 0)|money }}</td>
+                        <td class="text-truncate" style="max-width:150px;">{{ t.description or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('transactions.edit', txn_id=t.id) }}" class="btn btn-action btn-outline-primary btn-sm"><i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if transactions.pages > 1 %}
+        <div class="p-3 border-top">
+            <nav>
+                <ul class="pagination pagination-sm mb-0 justify-content-center">
+                    {% for p in transactions.iter_pages() %}
+                    {% if p %}
+                    <li class="page-item {% if p == transactions.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('banks.cash_management', page=p) }}">{{ p }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="empty-state"><i class="bi bi-cash"></i><p>No cash transactions yet.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

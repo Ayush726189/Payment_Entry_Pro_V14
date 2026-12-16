@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 135" fill="none">
+<defs><radialGradient id="shade" cx=".23" cy=".25" r=".8"><stop stop-color="#fff4dd" stop-opacity=".37"/><stop offset=".54" stop-color="#ffbd9e" stop-opacity=".05"/><stop offset=".87" stop-color="#492865" stop-opacity=".32"/><stop offset="1" stop-color="#44214e" stop-opacity=".6"/></radialGradient>
+<path id="full" d="M50 2C18 2 2 21 3 46S29 88 40 106H60C72 86 96 75 97 46S79 2 50 2Z"/></defs>
+<path d="M39 103 46 120H54L61 103M46 105 48 119M54 105 52 119" stroke="#523c51" stroke-width="1"/>
+<path d="M43 119H57L56 128Q50 130 44 128Z" fill="#5f3650"/><path d="M42 118H58V121H42Z" fill="#956047"/>
+<use href="#full" fill="#f5794e"/>
+<path d="M50 2C23 2 10 24 12 46S35 91 42 106H47C38 76 33 68 33 43S40 5 50 2M50 2C76 2 90 22 88 45S66 90 58 106H53C61 75 67 68 67 43S59 5 50 2" fill="#ffeac5"/>
+<path d="M50 2Q8 24 45 105M50 2Q92 24 55 105M50 2V105" stroke="#a24034" stroke-opacity=".18"/>
+<use href="#full" fill="url(#shade)"/><path d="M38 102H63L60 108H40Z" fill="#542951"/></svg>

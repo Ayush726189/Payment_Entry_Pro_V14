@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Inbox{% endblock %}{% block page_title %}Inbox{% endblock %}
+{% block content %}<section class="card panel">
+<div class="split"><h2>{{unread_notifications}} unread</h2>
+{% if pagination.items and unread_notifications and pagination.page==1 %}<form method="post"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="through" value="{{pagination.items[0].id}}"><button class="btn btn-outline-secondary btn-sm">Mark all as read</button></form>{% endif %}</div>
+{% for n in pagination.items %}<div class="line"><small>{{n.created_at.strftime('%d %b %Y, %H:%M')}} UTC</small><h3 class="mt-2">{{n.title}} {% if n.id in unread_ids %}<span class="badge badge-mode">New</span>{% endif %}</h3><div>{{n.message}}</div></div>{% else %}<div class="empty">No notifications yet.</div>{% endfor %}</section>{{ui.pages(pagination)}}{% endblock %}

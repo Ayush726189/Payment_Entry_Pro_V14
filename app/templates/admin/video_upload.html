@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Upload Video{% endblock %}
+{% block page_title %}Upload Video Background{% endblock %}
+{% block content %}
+<div class="admin-card" style="max-width:700px">
+<form method="POST" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-3">
+<div class="col-12"><label class="form-label">Video File (MP4/WebM) *</label>
+<input type="file" name="video_file" class="form-control" accept="video/mp4,video/webm,video/ogg,video/quicktime" required>
+<small class="text-muted">Max 100MB. MP4 recommended.</small></div>
+<div class="col-md-8"><label class="form-label">Title *</label><input type="text" name="title" class="form-control" required></div>
+<div class="col-md-4"><label class="form-label">Section</label>
+<select name="section" class="form-select">
+<option value="homepage">Homepage / Global BG</option>
+<option value="login">Login Page</option>
+<option value="register">Registration Page</option>
+<option value="dashboard">User Dashboard</option>
+<option value="payment">Payment Entry</option>
+<option value="history">Transaction History</option>
+<option value="global">Global (all pages)</option>
+</select></div>
+<div class="col-12"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+<div class="col-md-3"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="loop_enabled" checked><label class="form-check-label">Loop</label></div></div>
+<div class="col-md-3"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="autoplay" checked><label class="form-check-label">Autoplay</label></div></div>
+<div class="col-md-3"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="muted" checked><label class="form-check-label">Muted</label></div></div>
+<div class="col-md-3"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="publish"><label class="form-check-label">Publish Now</label></div></div>
+<div class="col-md-4"><label class="form-label">Opacity (0-1)</label><input type="number" name="opacity" class="form-control" value="0.4" min="0" max="1" step="0.05"></div>
+<div class="col-md-4"><label class="form-label">Blur (px)</label><input type="number" name="blur" class="form-control" value="0" min="0" max="20"></div>
+<div class="col-md-4"><label class="form-label">Overlay Color</label><input type="color" name="overlay_color" class="form-control form-control-color w-100" value="#000000"></div>
+<div class="col-md-4"><label class="form-label">Overlay Opacity</label><input type="number" name="overlay_opacity" class="form-control" value="0.5" min="0" max="1" step="0.05"></div>
+</div>
+<div class="mt-4 d-flex gap-2">
+<button type="submit" class="btn btn-primary"><i class="bi bi-cloud-upload"></i> Upload Video</button>
+<a href="{{ url_for('admin.videos') }}" class="btn btn-outline-secondary">Cancel</a>
+</div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-gear me-2"></i> Profile & business settings
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('settings.update') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3">
+                        <label class="col-md-6">Display name<input class="form-control mt-2" name="full_name" maxlength="120" minlength="2" required value="{{current_user.full_name or current_user.username}}"></label>
+                        <label class="col-md-6">Personal mobile<input class="form-control mt-2" name="personal_mobile" type="tel" maxlength="20" value="{{current_user.mobile or ''}}"></label>
+                        <div class="col-md-6">
+                            <label class="form-label">Business / Company Name</label>
+                            <input type="text" name="company_name" class="form-control" value="{{ settings.company_name or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Currency Symbol</label>
+                            <input type="text" name="currency_symbol" class="form-control" value="{{ settings.currency_symbol or '₹' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Currency Code</label>
+                            <input type="text" name="currency_code" class="form-control" value="{{ settings.currency_code or 'INR' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date Format</label>
+                            <select name="date_format" class="form-select">
+                                <option value="DD-MM-YYYY" {% if settings.date_format == 'DD-MM-YYYY' %}selected{% endif %}>DD-MM-YYYY</option>
+                                <option value="MM-DD-YYYY" {% if settings.date_format == 'MM-DD-YYYY' %}selected{% endif %}>MM-DD-YYYY</option>
+                                <option value="YYYY-MM-DD" {% if settings.date_format == 'YYYY-MM-DD' %}selected{% endif %}>YYYY-MM-DD</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Default Payment Mode</label>
+                            <select name="default_payment_mode" class="form-select">
+                                <option value="UPI" {% if settings.default_payment_mode == 'UPI' %}selected{% endif %}>UPI</option>
+                                <option value="Paytm" {% if settings.default_payment_mode == 'Paytm' %}selected{% endif %}>Paytm</option>
+                                <option value="Cash" {% if settings.default_payment_mode == 'Cash' %}selected{% endif %}>Cash</option>
+                                <option value="Cheque" {% if settings.default_payment_mode == 'Cheque' %}selected{% endif %}>Cheque</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Theme</label>
+                            <select name="theme" class="form-select">
+                                <option value="light" {% if settings.theme == 'light' %}selected{% endif %}>Light</option>
+                                <option value="dark" {% if settings.theme == 'dark' %}selected{% endif %}>Dark</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-control" value="{{ settings.phone or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ settings.email or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea name="address" class="form-control" rows="2">{{ settings.address or '' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">Quick Links</div>
+            <div class="list-group list-group-flush">
+                <a href="{{ url_for('banks.index') }}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-bank me-2"></i> Manage Bank Accounts
+                </a>
+                {% if current_user.is_admin() %}<a href="{{ url_for('settings.backup_page') }}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-cloud-arrow-up me-2"></i> Backup & Restore
+                </a>
+                {% endif %}<a href="{{ url_for('auth.change_password') }}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-key me-2"></i> Change Password
+                </a>
+                {% if current_user.is_admin() %}
+                <a href="{{ url_for('settings.users') }}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-people me-2"></i> Manage Users
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">System Info</div>
+            <div class="card-body small">
+                <div class="mb-2"><strong>Currency:</strong> {{ settings.currency_symbol }} ({{ settings.currency_code }})</div>
+                <div class="mb-2"><strong>Date Format:</strong> {{ settings.date_format }}</div>
+                <div class="mb-2"><strong>Theme:</strong> {{ settings.theme|capitalize }}</div>
+                <div><strong>Version:</strong> 14.0</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

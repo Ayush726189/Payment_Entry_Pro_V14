@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% set editing=mode=='edit' %}
+{% set debit=form_data.get('direction')=='debit' or form_data.get('debit_amount',0)|float > 0 %}
+{% block title %}{{'Edit payment' if editing else 'New payment'}}{% endblock %}
+{% block page_title %}{{self.title()}}{% endblock %}
+{% block content %}
+<div class="page-intro split"><div><h1>{{self.title()}}</h1><p>{{txn.transaction_id if editing else 'Record a credit or debit in your ledger.'}}</p></div>
+<a class="btn btn-outline-secondary" href="{{url_for('transactions.history')}}"><i class="bi bi-clock-history"></i> History</a></div>
+<form method="post" class="entrygrid" id="entry" data-old-bank="{{txn.bank_account_id if editing}}" data-old-value="{{txn.credit_amount-txn.debit_amount if editing else 0}}">
+<input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="form_token" value="{{token}}">
+<div class="d-grid gap-3">
+<section class="card panel"><h2>Payment details</h2>
+<div class="direction">
+{% for value,icon,label in [('credit','down-left','Credit · Money in'),('debit','up-right','Debit · Money out')] %}
+<label><input class="visually-hidden" type="radio" name="direction" value="{{value}}" {% if debit==loop.last %}checked{% endif %}><span><i class="bi bi-arrow-{{icon}}"></i>{{label}}</span></label>
+{% endfor %}</div>
+<div class="row g-3 mt-1">
+<label class="col-md-6">Amount<div class="input-group"><span class="input-group-text">₹</span><input class="form-control" name="amount" type="number" inputmode="decimal" step=".01" min=".01" max="9999999999999.99" value="{{form_data.get('amount') or form_data.get('debit_amount' if debit else 'credit_amount','')}}" required placeholder="0.00"></div></label>
+<label class="col-md-6">Payment date<input class="form-control" type="date" name="transaction_date" value="{{form_data.get('transaction_date','')}}" required></label>
+<label class="col-md-6">Payment mode<select name="payment_mode" class="form-select" required>{% for m in modes %}<option {{'selected' if m==form_data.get('payment_mode')}}>{{m}}</option>{% endfor %}</select></label>
+<label class="col-md-6">Account<select class="form-select" required name="bank_account_id">
+{% for b in banks %}<option value="{{b.id}}" data-cash="{{'yes' if b.is_cash else 'no'}}" data-value="{{b.current_balance}}" {{'selected' if b.id|string==form_data.get('bank_account_id')|string}}>{{b.bank_name}}{{' · '+b.masked_account_number() if not b.is_cash}}</option>{% endfor %}
+</select></label>
+<div class="col-12" id="needsBank" hidden><a href="{{url_for('banks.add')}}">Add a bank account</a> to record this payment mode.</div>
+<label class="col-md-6" id="utrLabel">UTR number <small>(optional)</small><input class="form-control" name="utr_number" maxlength="50" placeholder="Payment reference" value="{{form_data.get('utr_number','')}}"></label>
+<label class="col-md-6" id="chequeLabel">Cheque number<input class="form-control" name="cheque_number" maxlength="50" value="{{form_data.get('cheque_number','')}}"></label>
+</div></section>
+<section class="card panel"><h2>Customer & notes</h2><div class="row g-3">
+<label class="col-md-6">Saved customer<select class="form-select" name="customer_id"><option value="">One-time or unnamed</option>{% for c in customers %}<option value="{{c.id}}" {{'selected' if c.id|string==form_data.get('customer_id')|string}}>{{c.name}} · #{{c.id}}</option>{% endfor %}</select></label>
+<label class="col-md-6" id="nameLabel">Customer name<input class="form-control" name="customer_name" maxlength="100" value="{{form_data.get('customer_name','')}}" placeholder="Optional"></label>
+<label class="col-md-6">Reference<input class="form-control" name="transaction_reference" maxlength="100" value="{{form_data.get('transaction_reference','')}}" placeholder="Invoice or order ID"></label>
+<label class="col-md-6">Remarks<input name="description" class="form-control" maxlength="2000" value="{{form_data.get('description','')}}" placeholder="What was this payment for?"></label>
+<label class="col-12">Notes<textarea rows="2" class="form-control" name="notes" maxlength="2000" placeholder="Additional context">{{form_data.get('notes','')}}</textarea></label>
+</div></section></div>
+<aside class="card panel summary"><h2>Entry preview</h2>
+<div class="mountain" aria-live="polite"><small id="previewType">Amount</small><strong id="previewAmount">₹0.00</strong></div>
+{% for k,v in [('previewAccount','Account'),('previewMode','Mode'),('before','Current balance'),('after','Balance after save')] %}<div class="split line"><span>{{v}}</span><b id="{{k}}">—</b></div>{% endfor %}
+{% if editing %}<small class="mb-3">The estimate replaces the previous entry. Moving accounts also reverses its effect on the original account.</small>{% endif %}
+<button type="submit" name="action" value="save" class="btn btn-primary mt-2"><i class="bi bi-check2"></i> {{'Update payment' if editing else 'Save payment'}}</button>
+{% if not editing %}<button type="submit" name="action" value="save_new" class="btn btn-outline-secondary mt-2">Save & add another</button>{% endif %}
+<div class="split mt-3"><button type="reset" class="text-link">Reset form</button><a href="{{url_for('transactions.history')}}">Cancel</a></div></aside>
+</form>
+{% endblock %}
+{% block extra_js %}<script src="/static/js/entry.js"></script>{% endblock %}

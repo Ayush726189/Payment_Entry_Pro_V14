@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set signup = request.endpoint=='auth.register' %}
+{% set staff = request.endpoint=='admin.login' %}
+{% block title %}{{'Create account' if signup else ('Admin sign in' if staff else 'Sign in')}}{% endblock %}
+{% block auth_content %}
+<main class="portal {{'staff' if staff}}">
+<section class="poster {{'flat' if not website.gradient_enabled}}">
+{% if website.background_image %}<div class="poster-image" style="background-image:url('{{url_for('static',filename=website.background_image)}}');opacity:{{website.background_opacity}};filter:blur({{website.background_blur}}px)"></div>{% endif %}
+{{ui.logo(True)}}<img src="/static/img/balloon.svg" class="balloon" alt="">
+<div><i class="bi bi-{{'shield-check' if staff else 'wallet2'}}"></i><h2>{{'Administration' if staff else 'Your business ledger'}}</h2><p>{{'Manage users, review activity and control site access.' if staff else 'Record payments, check balances and close the day with a clear report.'}}</p></div>
+</section>
+<section class="authside"><div class="authform">
+<a class="back" href="/"><i class="bi bi-arrow-left"></i> Home</a>
+<h1>{{'Create your account' if signup else ('Admin sign in' if staff else 'Welcome back')}}</h1>
+<p>{{'Set up a workspace for your payment records.' if signup else ('Use your administrator credentials.' if staff else 'Sign in to your payment workspace.')}}</p>
+{{ui.alerts()}}
+<form method="post" class="row g-3">
+<input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+{% if signup %}
+<label class="col-12">Full name<input class="form-control" name="full_name" required minlength="2" maxlength="120" autocomplete="name" value="{{form_data.get('full_name','')}}" placeholder="Your full name"></label>
+<label class="col-sm-6">Username<input class="form-control" name="username" required minlength="3" maxlength="80" autocomplete="username" value="{{form_data.get('username','')}}" placeholder="Choose a username"></label>
+<label class="col-sm-6">Mobile <small>(optional)</small><input type="tel" name="mobile" autocomplete="tel" class="form-control" maxlength="20" value="{{form_data.get('mobile','')}}"></label>
+<label class="col-12">Email address<input type="email" autocomplete="email" name="email" class="form-control" maxlength="120" required placeholder="name@example.com" value="{{form_data.get('email','')}}"></label>
+{% else %}
+<label class="col-12">Username or email<input class="form-control" name="username" placeholder="Enter username or email" autocomplete="username" value="{{request.form.get('username','')}}" required></label>
+{% endif %}
+<label class="col-12">Password<input class="form-control" name="password" type="password" autocomplete="{{'new-password' if signup else 'current-password'}}" required {% if signup %}minlength="10" placeholder="At least 10 characters"{% else %}placeholder="Enter password"{% endif %}></label>
+{% if signup %}<label class="col-12">Confirm password<input type="password" class="form-control" name="confirm_password" required autocomplete="new-password" placeholder="Repeat password"></label>
+{% elif not staff %}<label class="col-12"><input type="checkbox" class="form-check-input me-1" name="remember"> Remember me on this device</label>{% endif %}
+<div class="col-12"><button class="btn btn-primary w-100">{{'Create account' if signup else 'Sign in'}} <i class="bi bi-arrow-right"></i></button></div>
+</form>
+<div class="authlinks">
+{% if signup or staff %}<a href="{{url_for('auth.login')}}">{{'Back to user sign in' if staff else 'Already registered? Sign in'}}</a>
+{% else %}{% if website.allow_registration %}<a href="{{url_for('auth.register')}}">Create account</a>{% endif %}<a href="{{url_for('admin.login')}}">Admin sign in</a>{% endif %}
+</div></div></section></main>
+{% endblock %}

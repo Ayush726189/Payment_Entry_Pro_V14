@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{website.website_title}}{% endblock %}
+{% block auth_content %}
+<div class="scenery"></div><img class="balloon" src="/static/img/balloon.svg" alt="">
+<header class="public-bar">
+{{ui.logo()}}
+<nav><a href="#preview">Overview</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="{{url_for('admin.login')}}">Admin</a></nav>
+<div><a class="signin" href="{{url_for('auth.login')}}">Sign in</a>{% if website.allow_registration %}<a class="btn btn-night" href="{{url_for('auth.register')}}">Get started <i class="bi bi-arrow-up-right"></i></a>{% endif %}</div>
+</header>
+<main class="home">
+<section class="intro">
+<h1>Every payment.<br><span>One clear view.</span></h1>
+<p>Track UPI, cash and cheque payments, check bank balances<br class="wide"> and share reports from one business ledger.</p>
+<div class="actions">{% if website.allow_registration %}<a class="btn btn-primary" href="{{url_for('auth.register')}}">Create account <i class="bi bi-arrow-right"></i></a>{% else %}<a class="btn btn-primary" href="{{url_for('auth.login')}}">Open workspace <i class="bi bi-arrow-right"></i></a>{% endif %}
+<a class="btn glass" href="#preview"><i class="bi bi-play-circle"></i> Explore demo</a></div>
+</section>
+<section id="preview" class="demo" aria-label="Interactive dashboard with example figures">
+<div class="demo-nav">{{ui.logo()}}<small>Workspace</small>
+{% for icon,name in [('grid','Overview'),('arrow-left-right','Transactions'),('bank','Bank accounts')] %}
+<button type="button" class="navitem {{'selected' if loop.first}}" data-demo="{{loop.index}}"><i class="bi bi-{{icon}}"></i>{{name}}</button>{% endfor %}
+<div class="demo-end"><i class="bi bi-info-circle"></i> Sample workspace</div></div>
+<div class="demo-main">
+<div class="split"><h2 id="demoTitle">Overview</h2><span class="example"><i></i> Sample data</span></div>
+<div class="mini-tabs">{% for name in ['Overview','Transactions','Banks'] %}<button class="{{'selected' if loop.first}}" data-demo="{{loop.index}}">{{name}}</button>{% endfor %}</div>
+<div data-panel="1">
+<div class="preview-grid">
+<div class="preview-card"><span><i class="bi bi-wallet2"></i> Total balance</span><b>₹2,84,650</b><small>Across 3 accounts</small></div>
+{% for title,icon,tone,value,caption in [('Money in','arrow-down-left','green','₹1,48,500','12 payments'),('Money out','arrow-up-right','rose','₹64,850','8 payments')] %}
+<div class="preview-card"><span><i class="tile bi bi-{{icon}} {{tone}}"></i>{{title}}</span><b>{{value}}</b><small>{{caption}}</small>
+<svg viewBox="0 0 90 40" fill="none" aria-hidden="true"><path stroke="{{'#129e78' if loop.first else '#e36674'}}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="{{'M1 34 10 27 17 30 26 19 36 23 42 16 51 20 64 9 73 15 88 3' if loop.first else 'M1 32 10 21 17 25 26 14 36 21 44 18 55 28 68 12 78 16 88 7'}}"/></svg></div>{% endfor %}
+</div>
+<div class="demo-chart"><div class="split"><h3>Cash flow</h3><div class="chart-key"><span>Money in</span><span>Money out</span></div></div>
+<div class="plot"><canvas id="flow" role="img" aria-label="Sample week with ₹1,48,500 in and ₹64,850 out"></canvas></div>
+<script type="application/json" id="flowData">{"labels":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"credit":[12000,26000,18000,21000,14000,33000,24500],"debit":[3500,8500,6000,12000,10000,9000,15850]}</script>
+</div></div>
+<div data-panel="2" hidden><h3>Latest payments</h3>
+{% for title,mode,amount in [('Aarya Stores','UPI','+₹12,500'),('Office rent','Cheque','−₹15,850'),('Design services','UPI','+₹12,000'),('Paper supplies','Cash','−₹3,000'),('Local delivery','Paytm','−₹6,000')] %}
+<div class="split line"><span>{{title}}<small>{{mode}}</small></span><b class="{{'amount-credit' if amount[0]=='+' else 'amount-debit'}}">{{amount}}</b></div>{% endfor %}</div>
+<div data-panel="3" hidden><h3>Account balances</h3>
+{% for name,amt in [('HDFC Bank','1,58,400'),('Union Bank of India','94,000'),('Cash','32,250')] %}<div class="split line"><span><i class="bi bi-{{'cash' if loop.last else 'bank'}} tile me-2"></i>{{name}}</span><b>₹{{amt}}</b></div>{% endfor %}<div class="split line"><strong>Total balance</strong><b>₹2,84,650</b></div></div>
+</div>
+</section>
+<section class="below" id="features"><h2>From the first entry to the monthly report.</h2>
+<div class="three">{% for icon,title,text in [('receipt','Record a payment','Choose cash, UPI, Paytm or cheque. Add a customer, a reference and a note.'),('bank','Check your balances','See each bank and your cash book separately. Compare your ledger with a statement.'),('file-earmark-arrow-down','Share a report','Filter by customer, date or account, then download the matching entries as PDF, Excel or CSV.')] %}
+<article><i class="bi bi-{{icon}} tile"></i><h3>{{title}}</h3><p>{{text}}</p></article>{% endfor %}</div></section>
+<section class="below faq" id="faq"><h2>Common questions</h2>
+{% for q,a in [('Does this app transfer money?', 'No. You enter payments that have already happened. The app keeps a ledger and calculates recorded balances.'),('Can I use it on my phone?', 'Yes. Open the site in your mobile browser. Your phone needs access to the computer or server running the app.'),('Who can see my entries?', 'You can view your own ledger. Administrators can also review payments across the platform.'),('How can I save a copy?', 'Use the export menu on Transactions. Administrators can also create and download a database backup for a local SQLite installation.')] %}<details><summary>{{q}}<i class="bi bi-plus-lg"></i></summary><p>{{a}}</p></details>{% endfor %}
+</section></main>
+<footer class="public-bar"><span>{{website.copyright_text}} · {{website.footer_text}}</span><a href="{{url_for('admin.login')}}"><i class="bi bi-shield-lock"></i> Admin sign in</a></footer>
+{% endblock %}

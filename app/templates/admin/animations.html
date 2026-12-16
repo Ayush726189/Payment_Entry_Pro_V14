@@ -1,0 +1,22 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Animation Settings{% endblock %}
+{% block page_title %}Animation Management{% endblock %}
+{% block content %}
+<form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="card glass-card"><div class="card-header">Animation Controls</div><div class="card-body">
+    <div class="row g-3">
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="all_animations" {% if anim.all_animations %}checked{% endif %}><label class="form-check-label fw-semibold">Enable All Animations</label></div></div>
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="page_transitions" {% if anim.page_transitions %}checked{% endif %}><label class="form-check-label">Page Transitions</label></div></div>
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="card_animations" {% if anim.card_animations %}checked{% endif %}><label class="form-check-label">Card Animations</label></div></div>
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="button_animations" {% if anim.button_animations %}checked{% endif %}><label class="form-check-label">Button Animations</label></div></div>
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="sidebar_animations" {% if anim.sidebar_animations %}checked{% endif %}><label class="form-check-label">Sidebar Animations</label></div></div>
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="dashboard_animations" {% if anim.dashboard_animations %}checked{% endif %}><label class="form-check-label">Dashboard Animations</label></div></div>
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="login_animations" {% if anim.login_animations %}checked{% endif %}><label class="form-check-label">Login Animations</label></div></div>
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="loading_animations" {% if anim.loading_animations %}checked{% endif %}><label class="form-check-label">Loading Animations</label></div></div>
+        <div class="col-md-4"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="background_animations" {% if anim.background_animations %}checked{% endif %}><label class="form-check-label">Background Animations</label></div></div>
+        <div class="col-md-4"><label class="form-label">Animation Speed</label><input type="number" name="animation_speed" class="form-control" value="{{ anim.animation_speed }}" min="0.5" max="2" step="0.1"></div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-check-lg"></i> Save Animation Settings</button>
+</div></div>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Admin overview{% endblock %}
+{% block content %}
+<div class="page-intro split"><div><h1>Platform overview</h1><p>All workspaces · {{flow.today.strftime('%d %B %Y')}}</p></div>
+<div class="actions">{{ui.periods()}}<a class="btn btn-primary" href="{{url_for('admin.notifications')}}"><i class="bi bi-megaphone"></i> Announce</a></div></div>
+<div class="metrics">
+{{ui.metric('people','Total users',stats.total_users,stats.active_users ~ ' active · ' ~ stats.blocked_users ~ ' blocked','mountain',url_for('admin.users'))}}
+{{ui.metric('arrow-left-right','Payments',flow.count,stats.total_transactions ~ ' all time','',url_for('admin.transactions'))}}
+{{ui.metric('arrow-down-left','Money in',flow.incoming|money,'Last ' ~ flow.days ~ ' days','green',url_for('admin.transactions'))}}
+{{ui.metric('arrow-up-right','Money out',flow.outgoing|money,'Last ' ~ flow.days ~ ' days','rose',url_for('admin.transactions'))}}
+</div>
+<div class="layout">
+{{ui.chart(True)}}
+<section class="card panel"><div class="split"><h2>Site controls</h2><a class="iconbtn" href="{{url_for('admin.customization')}}" aria-label="Edit site"><i class="bi bi-sliders"></i></a></div>
+{% for icon,label,value,path in [('globe','Website','Maintenance' if website.maintenance_mode else 'Online','admin.customization'),('person-plus','Registration','Open' if website.allow_registration else 'Closed','admin.customization'),('bank','Bank accounts',stats.total_banks,'admin.users'),('database-check','Latest backup',latest.strftime('%d %b, %H:%M') if latest else 'Create backup','admin.backup')] %}
+<a href="{{url_for(path)}}" class="line split"><span><i class="bi bi-{{icon}} me-2"></i>{{label}}</span><b>{{value}}</b></a>{% endfor %}
+<a class="text-link mt-auto" href="{{url_for('admin.transactions',export='excel')}}"><i class="bi bi-file-earmark-spreadsheet"></i> Export all payments</a></section>
+<section class="card"><div class="card-header"><h2>Latest activity</h2><a class="text-link" href="{{url_for('admin.logs')}}">Activity log →</a></div>
+<div class="table-responsive"><table class="table"><thead><tr><th>Event</th><th>Details</th><th>Time (UTC)</th></tr></thead><tbody>
+{% for row in stats.recent_activity[:7] %}<tr><td><span class="badge badge-mode">{{row.action.replace('_',' ')|title}}</span></td><td>{{row.details or row.entity_type or '—'}}</td><td>{{row.created_at.strftime('%d %b, %H:%M')}}</td></tr>{% else %}<tr><td colspan="3">No activity recorded yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card panel"><div class="split"><h2>Newest users</h2><a class="text-link" href="{{url_for('admin.users')}}">View all →</a></div>
+{% for u in stats.recent_users %}<a class="person line" href="{{url_for('admin.user_detail',user_id=u.id)}}"><span class="avatar">{{u.username[0]|upper}}</span><span><b>{{u.full_name or u.username}}</b><small>@{{u.username}}</small></span><i class="bi bi-chevron-right ms-auto"></i></a>{% else %}<div class="empty"><i class="bi bi-person-plus"></i><b>No users yet</b></div>{% endfor %}
+<a class="text-link mt-auto" href="{{url_for('settings.users')}}">Add user <i class="bi bi-plus-lg"></i></a>
+</section></div>
+{% endblock %}

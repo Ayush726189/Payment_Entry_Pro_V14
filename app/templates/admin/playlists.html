@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Playlists{% endblock %}
+{% block page_title %}Video Playlists{% endblock %}
+{% block content %}
+<div class="row g-4">
+<div class="col-lg-4">
+<div class="admin-card">
+<h6 class="mb-3">Create Playlist</h6>
+<form method="POST" action="{{ url_for('admin.playlist_create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="mb-3"><label class="form-label">Name</label><input type="text" name="name" class="form-control" required></div>
+<div class="mb-3"><label class="form-label">Section</label>
+<select name="section" class="form-select">
+<option value="homepage">Homepage</option>
+{% for name in ['register','history','payment'] %}<option value="{{name}}">{{name|title}}</option>{% endfor %}<option value="global">Global</option>
+<option value="login">Login</option>
+<option value="dashboard">Dashboard</option>
+</select></div>
+<div class="mb-3"><label class="form-label">Playback Mode</label>
+<select name="playback_mode" class="form-select">
+<option value="sequential">Sequential</option>
+<option value="random">Random</option>
+<option value="repeat_one">Repeat One</option>
+<option value="repeat_all">Repeat All</option>
+</select></div>
+<button class="btn btn-primary w-100">Create</button>
+</form>
+</div>
+</div>
+<div class="col-lg-8">
+<div class="admin-card">
+<h6 class="mb-3">Playlists</h6><p>Assign published videos from <a href="{{url_for('admin.videos')}}">Video library</a> using Edit. Activate one playlist per section. A playlist takes priority over individual backgrounds.</p>
+{% for p in playlists %}
+<div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color:var(--admin-border)!important">
+<div>
+<strong>{{ p.name }}</strong>
+<small class="text-muted ms-2">{{ p.section }} · {{ p.playback_mode }} · {{ p.videos.count() }} videos</small>
+{% if p.is_active %}<span class="badge bg-success ms-1">Active</span>{% endif %}
+</div><form method="post" action="{{url_for('admin.toggle_playlist',pid=p.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="btn btn-sm btn-outline-primary">{{'Pause' if p.is_active else 'Activate'}}</button></form></div>
+{% else %}<p class="text-muted">No playlists yet</p>{% endfor %}
+</div>
+</div>
+</div>
+{% endblock %}

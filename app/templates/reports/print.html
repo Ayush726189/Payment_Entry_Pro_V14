@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/css/studio.css">
+    <title>Transaction Report - {{ settings.company_name }}</title>
+    <style>
+        body { font-family:"DM Sans", sans-serif;background:white; font-size: 12px; color: #333; margin: 20px; }
+        h1 { font-size: 18px; text-align: center; margin-bottom: 5px; color: #1a365d; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 20px; font-size: 11px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { overflow-wrap:anywhere; border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+        th { background: #4938a5; color: #fff; font-size: 11px; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        .credit { color: #276749; font-weight: 600; }
+        .debit { color: #c53030; font-weight: 600; }
+        .summary { position:static;margin-top: 15px; display: flex; gap: 30px; font-weight: 600; }
+        .no-print { margin-bottom: 15px; }
+        @page {size:A4 landscape;margin:12mm} @media print { body{font-size:10px} th{color:black} tr{break-inside:avoid}
+            .no-print { display: none; }
+            body { margin: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <button onclick="window.print()" style="padding: 8px 16px; background: #1a365d; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+            Print Report
+        </button>
+        <button onclick="window.close()" style="padding: 8px 16px; margin-left: 8px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer;">
+            Close
+        </button>
+    </div>
+    
+    <h1>{{ settings.company_name or 'Payment Entry Pro' }}</h1>
+    <div class="subtitle">Transaction Report — Generated on {{ generated_at.strftime('%d-%m-%Y %H:%M') }}</div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Txn ID</th>
+                <th>Date</th>
+                <th>Mode</th>
+                <th>Bank</th>
+                <th>UTR/Cheque</th>
+                <th>Credit</th>
+                <th>Debit</th>
+                <th>Balance</th>
+                <th>Customer / remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in transactions %}
+            <tr>
+                <td>{{ t.transaction_id }}</td>
+                <td>{{ t.transaction_date|display_date(settings) }}</td>
+                <td>{{ t.payment_mode }}</td>
+                <td>{{ t.bank.bank_name if t.bank else '-' }}</td>
+                <td>{{ t.utr_number or t.cheque_number or '-' }}</td>
+                <td class="credit">{% if t.credit_amount %}{{ "{:,.2f}".format(t.credit_amount) }}{% else %}-{% endif %}</td>
+                <td class="debit">{% if t.debit_amount %}{{ "{:,.2f}".format(t.debit_amount) }}{% else %}-{% endif %}</td>
+                <td>{{ "{:,.2f}".format(t.running_balance or 0) }}</td>
+                <td><strong>{{ t.customer_name or '—' }}</strong><br>{{t.description or ''}}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" style="text-align:center;">No transactions found</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="summary">
+        <span>Total: {{ transactions|length }} transactions</span>
+        <span class="credit">Credit: ₹{{ "{:,.2f}".format(transactions|sum(attribute='credit_amount') or 0) }}</span>
+        <span class="debit">Debit: ₹{{ "{:,.2f}".format(transactions|sum(attribute='debit_amount') or 0) }}</span>
+    </div>
+</body>
+</html>

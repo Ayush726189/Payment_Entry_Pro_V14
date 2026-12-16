@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Backup & Restore{% endblock %}
+{% block page_title %}Backup & Restore{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-cloud-arrow-up me-2"></i> Create Backup</div>
+            <div class="card-body">
+                <p class="text-muted small">Create a full backup of the database. Store backups securely.</p>
+                <form method="POST" action="{{ url_for('settings.create_backup_route') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-download me-1"></i> Create Manual Backup
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-archive me-2"></i> Available Backups</div>
+            <div class="card-body p-0">
+                {% if backups %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Date</th>
+                                <th>Size</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in backups %}
+                            <tr>
+                                <td class="fw-medium">{{ b.name }}</td>
+                                <td>{{ b.date.strftime('%d-%m-%Y %H:%M') }}</td>
+                                <td>{{ "%.1f"|format(b.size / 1024) }} KB</td>
+                                <td class="text-center">
+                                    <a href="{{ url_for('settings.download_backup', filename=b.name) }}" class="btn btn-sm btn-outline-primary" title="Download">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('settings.restore_backup_route', filename=b.name) }}" class="d-inline"
+                                          onsubmit="return confirm('Restore this backup? Current data will be overwritten!');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Restore">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('settings.delete_backup', filename=b.name) }}" class="d-inline"
+                                          onsubmit="return confirm('Delete this backup permanently?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-archive"></i>
+                    <p>No backups yet. Create your first backup.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Bank-wise Reports{% endblock %}
+{% block page_title %}Bank-wise Reports{% endblock %}
+
+{% block content %}
+<!-- Bank Summaries -->
+<div class="row g-3 mb-4">
+    {% for item in bank_summaries %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-2">
+                    {% if item.bank.is_cash %}<i class="bi bi-cash-stack text-success"></i>{% else %}<i class="bi bi-bank text-primary"></i>{% endif %}
+                    {{ item.bank.bank_name }}
+                </h6>
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <span class="text-muted">Opening</span>
+                        <div class="fw-medium">{{ (item.bank.opening_balance or 0)|money }}</div>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Current</span>
+                        <div class="fw-bold {% if item.bank.current_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            {{ (item.bank.current_balance or 0)|money }}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Total Credit</span>
+                        <div class="text-success">{{ (item.total_credit)|money }}</div>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted">Total Debit</span>
+                        <div class="text-danger">{{ (item.total_debit)|money }}</div>
+                    </div>
+                </div>
+                <div class="mt-2 d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ item.txn_count }} txns</small>
+                    <a href="{{ url_for('reports.bank_wise', bank_id=item.bank.id) }}" class="btn btn-sm btn-outline-primary">View Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if selected_bank %}
+<div class="card">
+    <div class="card-header">
+        <span>{{ selected_bank.bank_name }} — Complete History</span>
+        <div class="actions"><a class="btn btn-sm btn-outline-primary" href="{{url_for('reports.export',format='excel',bank_id=selected_bank.id)}}">Export Excel</a>
+<a class="btn btn-sm btn-outline-primary" href="{{url_for('reports.export',format='pdf',bank_id=selected_bank.id)}}">PDF</a><a href="{{ url_for('reports.bank_wise') }}" class="btn btn-sm btn-outline-secondary">Clear</a></div>
+    </div>
+    <div class="card-body">
+        <div class="row g-3 mb-3">
+            <div class="col-auto"><strong>Opening:</strong> {{ (stats.opening_balance)|money }}</div>
+            <div class="col-auto text-success"><strong>Credit:</strong> {{ (stats.total_credit)|money }}</div>
+            <div class="col-auto text-danger"><strong>Debit:</strong> {{ (stats.total_debit)|money }}</div>
+            <div class="col-auto"><strong>Balance:</strong> {{ (stats.current_balance)|money }}</div>
+            <div class="col-auto"><strong>Txns:</strong> {{ stats.txn_count }}</div>
+        </div>
+        
+        {% if transactions %}
+        <div class="table-responsive">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Txn ID</th><th>Date</th><th>Mode</th><th>Credit</th><th>Debit</th><th>Balance</th><th>Desc</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                    <tr>
+                        <td>{{ t.transaction_id }}</td>
+                        <td>{{ t.transaction_date|display_date(settings) }}</td>
+                        <td>{{ t.payment_mode }}</td>
+                        <td class="amount-credit">{% if t.credit_amount %}{{ (t.credit_amount)|money }}{% else %}-{% endif %}</td>
+                        <td class="amount-debit">{% if t.debit_amount %}{{ (t.debit_amount)|money }}{% else %}-{% endif %}</td>
+                        <td>{{ (t.running_balance or 0)|money }}</td>
+                        <td class="text-truncate" style="max-width:120px;">{{ t.description or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No transactions for this bank.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
